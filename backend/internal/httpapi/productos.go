@@ -1,6 +1,7 @@
 package httpapi
 
-// HU-01 Registrar producto (rol emprendedora).
+// HU-01 Registrar producto (rol emprendedora). En la versión 1.1.0 la lectura del
+// formulario se separó para reutilizarla al corregir un producto devuelto (HU-05).
 
 import (
 	"crypto/rand"
@@ -19,18 +20,29 @@ import (
 // Tamaño máximo de toda la petición: imagen de 2 MB + campos de texto.
 const maxCuerpoProducto = producto.ImagenMaxBytes + 512*1024
 
-func (s *Servidor) crearProducto(w http.ResponseWriter, r *http.Request) {
+// formularioProducto es lo que se leyó y validó del formulario multipart.
+type formularioProducto struct {
+	entrada     producto.Entrada
+	contenido   []byte
+	extension   string
+	tieneImagen bool
+}
+
+// leerFormulario lee y valida el formulario de producto. imagenPrevia indica si el
+// producto ya tiene una imagen guardada (al corregir uno devuelto), porque en ese caso
+// el texto alternativo sigue siendo obligatorio aunque no se suba una imagen nueva.
+// Si hay errores ya respondió y devuelve ok=false.
+func leerFormulario(w http.ResponseWriter, r *http.Request, imagenPrevia bool) (f formularioProducto, ok bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxCuerpoProducto)
 	if err := r.ParseMultipartForm(maxCuerpoProducto); err != nil {
 		var demasiado *http.MaxBytesError
 		if errors.As(err, &demasiado) {
 			responderErrores(w, producto.Errores{"imagen": "La imagen no puede pesar más de 2 MB."})
-			return
+			return f, false
 		}
 		responderError(w, http.StatusBadRequest, "Datos inválidos.")
-		return
+		return f, false
 	}
-	defer r.MultipartForm.RemoveAll()
 
 	errs := producto.Errores{}
 
@@ -40,60 +52,73 @@ func (s *Servidor) crearProducto(w http.ResponseWriter, r *http.Request) {
 	}
 	categoriaID, _ := strconv.ParseInt(r.FormValue("categoriaId"), 10, 64)
 
-	entrada := producto.Entrada{
+	f.entrada = producto.Entrada{
 		Nombre:      r.FormValue("nombre"),
 		Descripcion: r.FormValue("descripcion"),
 		Precio:      precio,
 		CategoriaID: categoriaID,
 		ImagenAlt:   r.FormValue("imagenAlt"),
 	}
-	entrada.Normalizar()
+	f.entrada.Normalizar()
 
 	// Imagen opcional: se revisa el tipo real leyendo sus primeros bytes.
-	var contenido []byte
-	var extension string
 	archivo, cabecera, err := r.FormFile("imagen")
-	tieneImagen := err == nil
-	if tieneImagen {
+	f.tieneImagen = err == nil
+	if f.tieneImagen {
 		defer archivo.Close()
-		contenido, err = io.ReadAll(archivo)
+		f.contenido, err = io.ReadAll(archivo)
 		if err != nil {
 			errorInterno(w, err)
-			return
+			return f, false
 		}
-		tipo := http.DetectContentType(contenido)
+		tipo := http.DetectContentType(f.contenido)
 		if msg := producto.ValidarImagen(tipo, cabecera.Size); msg != "" {
 			errs["imagen"] = msg
 		}
-		extension = map[string]string{"image/jpeg": ".jpg", "image/png": ".png"}[tipo]
+		f.extension = map[string]string{"image/jpeg": ".jpg", "image/png": ".png"}[tipo]
 	}
 
-	for campo, msg := range producto.Validar(entrada, tieneImagen) {
+	for campo, msg := range producto.Validar(f.entrada, f.tieneImagen || imagenPrevia) {
 		errs[campo] = msg
 	}
 	if !errs.Vacio() {
 		responderErrores(w, errs)
+		return f, false
+	}
+	return f, true
+}
+
+// guardarImagen escribe la imagen con un nombre aleatorio: no se usa el nombre original
+// (evita rutas maliciosas y no expone datos de la persona que subió la imagen).
+func (s *Servidor) guardarImagen(f formularioProducto) (rutaPublica, rutaDisco string, err error) {
+	if !f.tieneImagen {
+		return "", "", nil
+	}
+	nombre := nombreAleatorio() + f.extension
+	rutaDisco = filepath.Join(s.dirUploads, nombre)
+	if err := os.MkdirAll(s.dirUploads, 0o755); err != nil {
+		return "", "", err
+	}
+	if err := os.WriteFile(rutaDisco, f.contenido, 0o644); err != nil {
+		return "", "", err
+	}
+	return "/uploads/" + nombre, rutaDisco, nil
+}
+
+func (s *Servidor) crearProducto(w http.ResponseWriter, r *http.Request) {
+	f, ok := leerFormulario(w, r, false)
+	if !ok {
+		return
+	}
+	defer r.MultipartForm.RemoveAll()
+
+	rutaPublica, rutaDisco, err := s.guardarImagen(f)
+	if err != nil {
+		errorInterno(w, err)
 		return
 	}
 
-	// Nombre de archivo aleatorio: no se usa el nombre original (evita rutas maliciosas
-	// y no expone datos de la persona que subió la imagen).
-	var rutaPublica, rutaDisco string
-	if tieneImagen {
-		nombre := nombreAleatorio() + extension
-		rutaDisco = filepath.Join(s.dirUploads, nombre)
-		if err := os.MkdirAll(s.dirUploads, 0o755); err != nil {
-			errorInterno(w, err)
-			return
-		}
-		if err := os.WriteFile(rutaDisco, contenido, 0o644); err != nil {
-			errorInterno(w, err)
-			return
-		}
-		rutaPublica = "/uploads/" + nombre
-	}
-
-	id, err := producto.Crear(r.Context(), s.db, usuarioDe(r).ID, entrada, rutaPublica)
+	id, err := producto.Crear(r.Context(), s.db, usuarioDe(r).ID, f.entrada, rutaPublica)
 	if err != nil {
 		if rutaDisco != "" {
 			os.Remove(rutaDisco) // no dejar imágenes huérfanas
