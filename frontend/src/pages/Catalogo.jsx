@@ -6,15 +6,18 @@ import { formatoPrecio } from '../formato.js'
 
 // HU-03 Ver catálogo público.
 // El filtro cambia la lista sin recargar la página y queda en la URL (?categoria=ID),
-// así un enlace compartido abre el catálogo ya filtrado.
+// así un enlace compartido abre el catálogo ya filtrado. Desde la versión 1.1.0 la lista
+// se divide en páginas de 24 y la página también queda en la URL (?pagina=N).
 
 export default function Catalogo() {
   const [parametros, setParametros] = useSearchParams()
   const categoriaId = parametros.get('categoria') ?? ''
+  const pagina = Math.max(1, Number.parseInt(parametros.get('pagina') ?? '1', 10) || 1)
+  const clave = `${categoriaId}|${pagina}`
 
   const [categorias, setCategorias] = useState([])
   // Resultado de la última consulta y el filtro al que corresponde.
-  const [resultado, setResultado] = useState({ clave: null, lista: [], error: '' })
+  const [resultado, setResultado] = useState({ clave: null, lista: [], total: 0, totalPaginas: 1, error: '' })
 
   useEffect(() => {
     api.categorias().then(setCategorias).catch(() => {})
@@ -24,20 +27,31 @@ export default function Catalogo() {
     // Si el filtro cambia antes de que llegue la respuesta, se cancela la petición vieja.
     const control = new AbortController()
     api
-      .catalogo(categoriaId, control.signal)
-      .then((lista) => setResultado({ clave: categoriaId, lista, error: '' }))
+      .catalogo(categoriaId, control.signal, pagina)
+      .then(({ lista, total, totalPaginas }) => setResultado({ clave, lista, total, totalPaginas, error: '' }))
       .catch((e) => {
-        if (!control.signal.aborted) setResultado({ clave: categoriaId, lista: [], error: e.message })
+        if (!control.signal.aborted) setResultado({ clave, lista: [], total: 0, totalPaginas: 1, error: e.message })
       })
     return () => control.abort()
-  }, [categoriaId])
+  }, [categoriaId, pagina, clave])
 
-  const productos = resultado.clave === categoriaId && !resultado.error ? resultado.lista : null
-  const error = resultado.clave === categoriaId ? resultado.error : ''
+  const listo = resultado.clave === clave
+  const productos = listo && !resultado.error ? resultado.lista : null
+  const error = listo ? resultado.error : ''
+  const { total, totalPaginas } = resultado
 
+  // Al cambiar de categoría se vuelve a la primera página.
   const cambiarCategoria = (e) => {
     const valor = e.target.value
     setParametros(valor ? { categoria: valor } : {})
+  }
+
+  const irAPagina = (n) => {
+    const nuevos = {}
+    if (categoriaId) nuevos.categoria = categoriaId
+    if (n > 1) nuevos.pagina = String(n)
+    setParametros(nuevos)
+    window.scrollTo?.(0, 0)
   }
 
   const nombreCategoria = categorias.find((c) => String(c.id) === categoriaId)?.nombre
@@ -62,7 +76,9 @@ export default function Catalogo() {
       <p role="status" className="texto-suave" aria-live="polite">
         {productos === null
           ? 'Cargando productos…'
-          : `${productos.length} ${productos.length === 1 ? 'producto' : 'productos'}${nombreCategoria ? ` en ${nombreCategoria}` : ''}`}
+          : `${total} ${total === 1 ? 'producto' : 'productos'}${nombreCategoria ? ` en ${nombreCategoria}` : ''}${
+              totalPaginas > 1 ? `, página ${pagina} de ${totalPaginas}` : ''
+            }`}
       </p>
 
       {error && (
@@ -91,6 +107,25 @@ export default function Catalogo() {
             </li>
           ))}
         </ul>
+      )}
+
+      {productos && totalPaginas > 1 && (
+        <nav className="paginacion" aria-label="Páginas del catálogo">
+          <button type="button" className="boton secundario" onClick={() => irAPagina(pagina - 1)} disabled={pagina <= 1}>
+            Anterior
+          </button>
+          <span>
+            Página {pagina} de {totalPaginas}
+          </span>
+          <button
+            type="button"
+            className="boton secundario"
+            onClick={() => irAPagina(pagina + 1)}
+            disabled={pagina >= totalPaginas}
+          >
+            Siguiente
+          </button>
+        </nav>
       )}
     </>
   )

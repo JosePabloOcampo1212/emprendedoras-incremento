@@ -33,7 +33,7 @@ const producto = {
 beforeEach(() => {
   vi.restoreAllMocks()
   vi.spyOn(api, 'categorias').mockResolvedValue([{ id: 4, nombre: 'Textiles' }])
-  vi.spyOn(api, 'catalogo').mockResolvedValue([producto])
+  vi.spyOn(api, 'catalogo').mockResolvedValue({ lista: [producto], total: 1, totalPaginas: 1 })
   vi.spyOn(api, 'misProductos').mockResolvedValue([producto])
   vi.spyOn(api, 'pendientes').mockResolvedValue([producto])
 })
