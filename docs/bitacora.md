@@ -29,3 +29,18 @@ Iteración única: 03/11/2026 al 06/11/2026.
 | 04/11/2026 | Versión 1.0.0 | Hecho | Notas de versión y release publicados |
 
 <!-- Agregar una fila por cada actividad, problema o cambio de plan. -->
+
+## Cierre del proyecto (Proyecto No. 2): 03/12/2026 al 07/12/2026
+
+Fecha de corte: 06/12/2026.
+
+| Fecha | Actividad | Estado | Dificultad / decisión |
+|---|---|---|---|
+| 03/12/2026 | Revisión del instrumento y de la Tarea 2 | Hecho | La Tarea 2 planificaba una plataforma lista para usar y el incremento se programó; se documenta como desviación |
+| 03/12/2026 | Revisión del historial de Git | Hecho | Las fechas reales de la versión 1.0.0 son del 04/11; el informe del Proyecto 1 decía 05/11 en las tareas 13 a 17 |
+| 06/12/2026 | Medición de la versión 1.0.0 | Hecho | 91 pruebas pasan; Lighthouse en pantallas con sesión encuentra DEF-07; 0 bloqueos en 15 intentos fallidos |
+| 06/12/2026 | CC-01: HU-04 y HU-05 | Hecho | Aprobado en nivel 2 porque toca RF02 (prioridad Alta); se reutiliza el formulario del registro |
+| 06/12/2026 | CC-02: pagos en línea | Rechazado | Excluido en la línea base; exige pasarela de pago, cumplimiento PCI DSS y más plazo; pasa a la fase 2 |
+| 06/12/2026 | Límite de intentos y paginación | Hecho | Pendientes declarados en la versión 1.0.0 |
+| 06/12/2026 | Corrección DEF-07 y DEF-08 | Hecho | Encabezado de alto fijo; registro de defectos corregido |
+| 06/12/2026 | Medición de la versión 1.1.0 | Hecho | 110 pruebas pasan; punta a punta 15/15; CLS 0,04 |

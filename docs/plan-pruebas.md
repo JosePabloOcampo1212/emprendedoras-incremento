@@ -52,13 +52,23 @@ HU-02 (aprobar o rechazar) y HU-03 (catálogo público). La HU-04 está fuera de
 | CP-19 | HU-01 CA4 | Registro completo solo con teclado | Se llega a cada campo con Tab y se envía con Enter | `pruebas/e2e/flujo.py` paso 4 |
 | CP-20 | HU-03 CA2 | El filtro no recarga la página | No hay navegación nueva; la URL guarda el filtro | `pruebas/e2e/flujo.py` paso 8 |
 | CP-21 | HU-03 CA3 | Lighthouse accesibilidad | ≥ 90 | Lighthouse manual |
+| CP-22 | HU-04 CA1 | Archivar un publicado | Sale del catálogo, estado "archivado", historial con 3 entradas | `TestArchivar_SaleDelCatalogoSinBorrarse` |
+| CP-23 | HU-04 CA2 | Restaurar un archivado | Estado "pendiente" y vuelve a la lista de revisión | `TestRestaurar_VuelveARevision` |
+| CP-24 | HU-04 / seguridad | Otra emprendedora, administradora y transiciones inválidas | 404 / 403 / 409 | `TestArchivar_PermisosYTransiciones` |
+| CP-25 | HU-05 CA1-CA2 | Corregir un devuelto | Estado "pendiente", motivo vacío, datos nuevos guardados | `TestCorregir_DevueltoVuelveAPendiente` |
+| CP-26 | HU-05 CA3 | Corrección con precio negativo | 422 y sigue en borrador | `TestCorregir_InvalidoNoGuarda` |
+| CP-27 | HU-05 CA4 | Corregir un pendiente o uno ajeno | 409 / 404 | `TestCorregir_PermisosYEstado` |
+| CP-28 | Paginación | 53 publicados | Páginas de 24, cabeceras con total; página 0 da 400 | `TestCatalogo_Paginacion` |
+| CP-29 | Seguridad | 5 fallos seguidos | Sexto intento 429 con `Retry-After`; otra cuenta no se afecta | `TestLogin_LimiteDeIntentos` |
+| CP-30 | Seguridad | Vencimiento del bloqueo y reinicio | Vence a los 15 min; un ingreso correcto reinicia | `TestLimiteIntentos_VenceYSeReinicia` |
+| CP-31 | Seguridad | Fallos fuera de la ventana de 15 min | No suman | `TestLimiteIntentos_VentanaDeTiempo` |
 
 ## 5. Pruebas no funcionales
 
 | Aspecto | Prueba | Criterio |
 |---|---|---|
-| Accesibilidad | axe-core sobre las 4 pantallas (`accesibilidad.test.jsx`) y Lighthouse en Catálogo e Ingresar | 0 infracciones; Lighthouse ≥ 90 |
-| Rendimiento | CP-18 y Lighthouse (LCP) | p95 < 300 ms; LCP < 2,5 s |
+| Accesibilidad | axe-core sobre las 4 pantallas (`accesibilidad.test.jsx`) y Lighthouse en las 4 pantallas (desde la versión 1.1.0 también las que tienen sesión) | 0 infracciones; Lighthouse ≥ 90 |
+| Rendimiento | CP-18 y Lighthouse (LCP y CLS) | p95 < 300 ms; LCP < 2,5 s; CLS < 0,1 |
 | Seguridad | Cabeceras HTTP, cookie `HttpOnly`, mensaje de login genérico, control por rol, tipo real de imagen, sin listado de `/uploads/` | Todas las pruebas pasan |
 | Eficiencia | Peso del paquete JS, caché del catálogo, imágenes ≤ 2 MB | JS < 100 kB comprimido; 304 si no hay cambios |
 | Adaptabilidad | Catálogo a 390 px de ancho | Sin desplazamiento horizontal |

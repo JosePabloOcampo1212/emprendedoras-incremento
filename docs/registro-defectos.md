@@ -3,7 +3,7 @@
 Cada defecto se corrige en su propia rama, con una prueba de regresión que falla
 antes de la corrección y pasa después. Severidad: Crítica / Alta / Media / Baja.
 
-## Resumen al cierre de la iteración
+## Resumen (actualizado al cierre del proyecto, 06/12/2026)
 
 | ID | Descripción | Severidad | Encontrado en | Rama de corrección | Estado |
 |---|---|---|---|---|---|
@@ -11,8 +11,10 @@ antes de la corrección y pasa después. Severidad: Crítica / Alta / Media / Ba
 | DEF-02 | Prueba de login fallaba por la limpieza del mock | Baja | `npm test` | `main` (estructura inicial) | Cerrado |
 | DEF-03 | Salir desde página protegida abría "Ingresar" | Media | Prueba punta a punta | `fix/DEF-03-salir-redirige` | Cerrado |
 | DEF-04 | Catálogo desactualizado después de aprobar | Media | Prueba punta a punta | `fix/DEF-04-cache-catalogo` | Cerrado |
-| DEF-05 | Error 401 en consola en cada visita | Baja | Lighthouse | `fix/DEF-05-06-lighthouse` | Cerrado |
-| DEF-06 | robots.txt inválido | Baja | Lighthouse | `fix/DEF-05-06-lighthouse` | Cerrado |
+| DEF-05 | Error 401 en consola en cada visita | Baja | Lighthouse | `fix/DEF-05-sesion-204` | Cerrado |
+| DEF-06 | robots.txt inválido | Baja | Lighthouse | `fix/DEF-06-robots-txt` | Cerrado |
+| DEF-07 | El encabezado cambia de alto al cargar la sesión (CLS 0,481) | Media | Lighthouse en pantallas con sesión (v1.1.0) | `release/1.1.0` | Cerrado |
+| DEF-08 | El registro citaba una rama de corrección que no existe | Baja | Revisión del historial de Git (v1.1.0) | `release/1.1.0` | Cerrado |
 
 Defectos críticos abiertos: 0.
 
@@ -110,4 +112,33 @@ Defectos críticos abiertos: 0.
 - **Severidad:** Baja
 - **Corrección:** `frontend/public/robots.txt` con reglas válidas (excluye páginas privadas)
 - **Re-prueba:** Lighthouse SEO 100
+- **Estado:** Cerrado
+
+---
+
+### DEF-07 El encabezado cambiaba de alto al cargar la sesión
+
+- **Historia:** HU-01 y HU-02 (pantallas con sesión)
+- **Encontrado en:** Lighthouse sobre Mis productos y Por revisar (06/12/2026). En la
+  versión 1.0.0 esas pantallas solo se habían revisado con axe-core.
+- **Entorno:** versión de producción, Lighthouse 12.8, perfil móvil
+- **Pasos:** iniciar sesión como emprendedora y abrir `/mis-productos` con ancho de 412 px
+- **Esperado:** CLS menor que 0,1
+- **Real:** CLS 0,481 (rendimiento 79). El botón "Salir" medía 10 px más que los enlaces y
+  al cargar la sesión empujaba toda la página.
+- **Severidad:** Media
+- **Corrección:** `.menu a` y `.menu .enlace` con `display: inline-block` y la misma altura de línea
+- **Re-prueba:** encabezado de 90 px con y sin sesión; CLS 0,04 en Mis productos y 0,001 en Por revisar
+- **Estado:** Cerrado
+
+---
+
+### DEF-08 El registro de defectos citaba una rama que no existe
+
+- **Encontrado en:** revisión del historial de Git durante el cierre (06/12/2026)
+- **Esperado:** las ramas del registro coinciden con las del repositorio
+- **Real:** se citaba `fix/DEF-05-06-lighthouse`; las ramas reales son
+  `fix/DEF-05-sesion-204` y `fix/DEF-06-robots-txt` (pull requests #20 y #21)
+- **Severidad:** Baja (documentación)
+- **Corrección:** tabla de resumen corregida
 - **Estado:** Cerrado

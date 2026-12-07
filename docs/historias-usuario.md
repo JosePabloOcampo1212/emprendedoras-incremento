@@ -47,7 +47,7 @@ para encontrar lo que me interesa.
 2. El filtro por categoría funciona sin recargar la página.
 3. La página obtiene 90 o más en accesibilidad en Lighthouse.
 
-## HU-04 Archivar producto (backlog)
+## HU-04 Archivar producto (terminada en la versión 1.1.0)
 
 Como emprendedora, quiero archivar un producto que ya no vendo para que deje de
 verse sin perder su información.
@@ -57,5 +57,20 @@ verse sin perder su información.
 1. Al archivarlo, desaparece del catálogo pero sigue en la base de datos.
 2. La emprendedora puede restaurarlo, y en ese caso vuelve a "pendiente".
 
-> Fuera del alcance de la iteración por el plazo de entrega (decisión del 03/11/2026).
-> El ciclo de estados ya contempla el archivo (`producto.PuedeCambiar`).
+> Fuera del alcance de la primera iteración por el plazo (decisión del 03/11/2026).
+> Se implementó en la versión 1.1.0 por la solicitud de cambio CC-01 (Proyecto No. 2).
+> Pruebas: CP-22, CP-23 y CP-24.
+
+## HU-05 Corregir un producto devuelto (versión 1.1.0)
+
+Como emprendedora, quiero corregir un producto que la administración me devolvió para
+volver a enviarlo a revisión sin registrarlo de nuevo.
+
+**Criterios de aceptación**
+
+1. Desde la lista, el producto devuelto se abre en el formulario con sus datos y el motivo.
+2. Al guardar, el producto vuelve a "pendiente" y el motivo se limpia.
+3. La corrección se valida con las mismas reglas del registro; si hay errores no se guarda.
+4. Solo la dueña puede corregirlo y solo mientras está devuelto.
+
+> Origen: solicitud de cambio CC-01 (Proyecto No. 2). Pruebas: CP-25, CP-26 y CP-27.
