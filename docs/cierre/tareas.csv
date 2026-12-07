@@ -1,0 +1,29 @@
+id,tarea,fase,rol,fecha_plan,fecha_real,horas_plan,horas_real,estado_corte,retrabajo_h,evidencia
+P01,Análisis del enunciado y selección del caso,Proyecto 1,Analista,2026-11-03,2026-11-03,2,2,Terminada,0,bitácora
+P02,Definición del incremento e historias HU-01 a HU-04,Proyecto 1,Analista,2026-11-03,2026-11-03,3,3,Terminada,0,docs/historias-usuario.md
+P03,Ajuste de alcance (HU-04 al backlog),Proyecto 1,Directora,2026-11-03,2026-11-03,0.5,0.5,Terminada,0,bitácora
+P04,DoR DoD y objetivo de iteración,Proyecto 1,Directora,2026-11-03,2026-11-03,1,1,Terminada,0,docs/definicion-listo-terminado.md
+P05,Estructura base del proyecto,Proyecto 1,Desarrollo,2026-11-03,2026-11-03,3,5,Terminada,2,commit d9324a6 (04/11 21:04)
+P06,Repositorio issues y tablero,Proyecto 1,Desarrollo,2026-11-03,2026-11-04,1,3,Terminada,0,commit d9324a6
+P07,Hipótesis y plan de medición,Proyecto 1,Analista,2026-11-04,2026-11-04,1.5,1.5,Terminada,0,PR #5
+P08,HU-01 Registrar producto,Proyecto 1,Desarrollo,2026-11-04,2026-11-04,5,5,Terminada,0,PR #7
+P09,HU-02 Aprobar o rechazar,Proyecto 1,Desarrollo,2026-11-04,2026-11-04,4,4.5,Terminada,0,PR #8
+P10,HU-03 Catálogo público,Proyecto 1,Desarrollo,2026-11-05,2026-11-04,4,3.5,Terminada,0,PR #9
+P11,Gestión de contenidos y scripts de respaldo,Proyecto 1,Desarrollo,2026-11-05,2026-11-04,2,2,Terminada,0,PR #10
+P12,Plan de pruebas,Proyecto 1,QA,2026-11-05,2026-11-04,2,2,Terminada,0,PR #11
+P13,Prueba de punta a punta,Proyecto 1,QA,2026-11-05,2026-11-04,2,3,Terminada,1,PR #12
+P14,Correcciones DEF-03 y DEF-04,Proyecto 1,Desarrollo,2026-11-05,2026-11-04,0,2,Terminada,2,PR #14 y #16
+P15,Lighthouse y correcciones DEF-05 y DEF-06,Proyecto 1,QA,2026-11-05,2026-11-04,1,2,Terminada,1,PR #19 #20 #21
+P16,Prueba cronometrada con 3 personas (M1),Proyecto 1,QA,2026-11-05,2026-11-04,1,1,Terminada,0,bitácora
+P17,Versión 1.0.0 (etiqueta y release),Proyecto 1,Desarrollo,2026-11-05,2026-11-04,1,1,Terminada,0,PR #22 y etiqueta v1.0.0
+P18,Informe video y paquete .zip,Proyecto 1,Analista,2026-11-06,2026-11-07,6,8,Terminada,0,commit 1837476 (07/11)
+C01,Revisión del instrumento y consolidación de la línea base,Cierre,Directora,2026-12-03,2026-12-03,3,3,Terminada,0,bitácora
+C02,Verificación del repositorio y reconciliación de fechas,Cierre,Analista,2026-12-04,2026-12-06,2,2,Terminada,0,git log
+C03,Medición de la versión 1.0.0,Cierre,QA,2026-12-04,2026-12-06,3,3,Terminada,0,docs/cierre/mediciones-v1.0.0.json
+C04,Análisis de los cambios CC-01 y CC-02,Cierre,Directora,2026-12-04,2026-12-06,2,2,Terminada,0,registro de cambios
+C05,Implementación de la versión 1.1.0,Cierre,Desarrollo,2026-12-05,2026-12-06,8,9,Terminada,1,rama release/1.1.0
+C06,Medición de la versión 1.1.0 e indicadores,Cierre,QA,2026-12-05,2026-12-06,3,3.5,Terminada,0,docs/cierre/
+C07,Informe final de seguimiento y cierre,Cierre,Analista,2026-12-06,,10,,Pendiente,0,
+C08,Paquete .zip reflexión y guion del video,Cierre,Analista,2026-12-06,,3,,Pendiente,0,
+C09,Grabación del video y entrega,Cierre,Analista,2026-12-07,,3,,Pendiente,0,
+C10,Autoevaluación con la rúbrica y acta de cierre,Cierre,Directora,2026-12-07,,1,,Pendiente,0,

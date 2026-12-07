@@ -115,6 +115,10 @@ main:focus {
 
 .menu a,
 .menu .enlace {
+  /* inline-block en los dos: así el botón Salir mide lo mismo que los enlaces y el
+     encabezado no cambia de alto al cargar la sesión (DEF-07, versión 1.1.0) */
+  display: inline-block;
+  line-height: 1.5;
   color: #fff;
   text-decoration: none;
   padding: 0.25rem 0;
@@ -422,4 +426,20 @@ h2 {
   padding-bottom: 1rem;
   font-weight: 700;
   font-size: 1.1rem;
+}
+
+/* Versión 1.1.0: paginación del catálogo y botones pequeños en la lista de productos */
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 2rem 0 1rem;
+}
+
+.boton.pequeno {
+  margin-top: 0.75rem;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.95rem;
 }

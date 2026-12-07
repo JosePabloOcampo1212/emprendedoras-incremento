@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/JosePabloOcampo1212/emprendedoras-incremento/backend/internal/auth"
@@ -27,8 +28,19 @@ func (s *Servidor) iniciarSesion(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Límite de intentos (versión 1.1.0): después de 5 fallos el correo espera 15 minutos,
+	// aunque la clave siguiente sea la correcta.
+	if bloqueado, falta := s.intentos.Bloqueado(c.Correo); bloqueado {
+		minutos := int(falta.Minutes()) + 1
+		w.Header().Set("Retry-After", strconv.Itoa(int(falta.Seconds())+1))
+		responderError(w, http.StatusTooManyRequests,
+			"Demasiados intentos fallidos. Espere "+strconv.Itoa(minutos)+" minutos e intente de nuevo.")
+		return
+	}
+
 	token, u, err := auth.IniciarSesion(r.Context(), s.db, c.Correo, c.Clave)
 	if errors.Is(err, auth.ErrCredenciales) {
+		s.intentos.Fallo(c.Correo)
 		// Mismo mensaje si el correo no existe o la clave falla:
 		// así no se revela qué correos están registrados.
 		responderError(w, http.StatusUnauthorized, "Correo o clave incorrectos.")
@@ -38,6 +50,7 @@ func (s *Servidor) iniciarSesion(w http.ResponseWriter, r *http.Request) {
 		errorInterno(w, err)
 		return
 	}
+	s.intentos.Exito(c.Correo)
 
 	http.SetCookie(w, &http.Cookie{
 		Name:     nombreCookie,

@@ -1,0 +1,117 @@
+{
+  "fecha_corte": "2026-12-06",
+  "I1_avance_fisico": {
+    "terminadas": 24,
+    "total": 28,
+    "valor": 85.7
+  },
+  "I1_cumplimiento_actividades": {
+    "terminadas_de_las_planificadas_al_corte": 24,
+    "planificadas_al_corte": 26
+  },
+  "I1_a_tiempo": {
+    "a_tiempo": 17,
+    "terminadas": 24,
+    "valor": 70.8,
+    "atrasadas": [
+      "P06",
+      "P18",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06"
+    ]
+  },
+  "I2_valor_ganado": {
+    "BAC": 677000.0,
+    "PV": 639000.0,
+    "EV": 522000.0,
+    "AC": 616000.0,
+    "SV": -117000.0,
+    "CV": -94000.0,
+    "SPI": 0.82,
+    "CPI": 0.85,
+    "EAC": 798912,
+    "horas_plan_total": 78.0,
+    "horas_reales_terminadas": 72.5,
+    "CPI_Proyecto 1": 0.8,
+    "CPI_Cierre": 0.94
+  },
+  "I3_criterios_aceptacion": {
+    "v1.0.0": {
+      "cumplidos": 10,
+      "comprometidos": 10,
+      "del_backlog": 12,
+      "valor": 100.0,
+      "sobre_backlog": 83.3
+    },
+    "v1.1.0": {
+      "cumplidos": 16,
+      "comprometidos": 16,
+      "del_backlog": 16,
+      "valor": 100.0,
+      "sobre_backlog": 100.0
+    }
+  },
+  "I3_requisitos_tarea2": {
+    "cumple": 8,
+    "parcial": 4,
+    "no_cubierto": 7,
+    "no_aplica": 1,
+    "cobertura": 52.6
+  },
+  "I4_pruebas": {
+    "v1.0.0": {
+      "backend": 41,
+      "frontend": 50,
+      "e2e": 12,
+      "aprobadas": 103,
+      "total": 103,
+      "valor": 100.0
+    },
+    "v1.1.0": {
+      "backend": 51,
+      "frontend": 59,
+      "e2e": 15,
+      "aprobadas": 125,
+      "total": 125,
+      "valor": 100.0
+    }
+  },
+  "I5_defectos": {
+    "encontrados": 8,
+    "cerrados": 8,
+    "antes_de_publicar": 8,
+    "por_origen": {
+      "revisión de código": 1,
+      "pruebas unitarias": 1,
+      "punta a punta": 2,
+      "Lighthouse": 3,
+      "revisión del historial": 1
+    },
+    "retrabajo_h": 7.0,
+    "horas_reales": 72.5,
+    "retrabajo_pct": 9.7,
+    "pr_de_correccion": 5,
+    "pr_totales_v1_0": 13
+  },
+  "I6_lighthouse": {
+    "v1.0.0": {
+      "accesibilidad_min": 100,
+      "rendimiento_min": 79,
+      "cls_max": 0.481,
+      "infracciones_axe": 0,
+      "pantallas": 4,
+      "intentos_bloqueados": "0 de 10 (intentos 6 a 15)"
+    },
+    "v1.1.0": {
+      "accesibilidad_min": 100,
+      "rendimiento_min": 99,
+      "cls_max": 0.067,
+      "infracciones_axe": 0,
+      "pantallas": 4,
+      "intentos_bloqueados": "10 de 10 (intentos 6 a 15)"
+    }
+  }
+}

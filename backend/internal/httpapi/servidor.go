@@ -15,10 +15,12 @@ type Servidor struct {
 	db           *sql.DB
 	dirUploads   string
 	cookieSegura bool
+	intentos     *auth.LimiteIntentos
 }
 
 func Nuevo(db *sql.DB, dirUploads string, cookieSegura bool) *Servidor {
-	return &Servidor{db: db, dirUploads: dirUploads, cookieSegura: cookieSegura}
+	return &Servidor{db: db, dirUploads: dirUploads, cookieSegura: cookieSegura,
+		intentos: auth.NuevoLimiteIntentos()}
 }
 
 // Rutas arma el enrutador. Usa los patrones "MÉTODO /ruta" de Go 1.22+.
@@ -37,6 +39,11 @@ func (s *Servidor) Rutas() http.Handler {
 	// HU-01 Registrar producto (rol emprendedora)
 	mux.HandleFunc("POST /api/productos", s.requiereRol(auth.RolEmprendedora, s.crearProducto))
 	mux.HandleFunc("GET /api/mis-productos", s.requiereRol(auth.RolEmprendedora, s.misProductos))
+
+	// HU-04 Archivar y restaurar, HU-05 Corregir un producto devuelto (versión 1.1.0)
+	mux.HandleFunc("POST /api/productos/{id}/archivar", s.requiereRol(auth.RolEmprendedora, s.archivarProducto))
+	mux.HandleFunc("POST /api/productos/{id}/restaurar", s.requiereRol(auth.RolEmprendedora, s.restaurarProducto))
+	mux.HandleFunc("PUT /api/productos/{id}", s.requiereRol(auth.RolEmprendedora, s.corregirProducto))
 
 	// HU-02 Aprobar o rechazar (rol administradora)
 	mux.HandleFunc("GET /api/admin/pendientes", s.requiereRol(auth.RolAdministradora, s.listarPendientes))

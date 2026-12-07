@@ -15,7 +15,7 @@ describe('Cerrar sesión', () => {
     vi.spyOn(api, 'cerrarSesion').mockResolvedValue(null)
     vi.spyOn(api, 'categorias').mockResolvedValue([])
     vi.spyOn(api, 'misProductos').mockResolvedValue([])
-    vi.spyOn(api, 'catalogo').mockResolvedValue([])
+    vi.spyOn(api, 'catalogo').mockResolvedValue({ lista: [], total: 0, totalPaginas: 1 })
   })
 
   it('desde Mis productos lleva al catálogo', async () => {

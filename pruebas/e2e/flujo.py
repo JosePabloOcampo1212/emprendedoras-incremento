@@ -164,10 +164,52 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading", name="Sin acceso")).to_be_visible()
     paso("Una emprendedora no puede abrir la página de revisión", True)
 
-    # 11. Vista móvil del catálogo
+    # --- Versión 1.1.0 ---
+    # 12. HU-05: la emprendedora corrige el producto devuelto y vuelve a revisión
+    page.goto(BASE + "/mis-productos")
+    page.get_by_role("button", name="Corregir Portavasos de fibra natural").click()
+    expect(page.get_by_role("heading", name="Corregir producto devuelto")).to_be_visible()
+    expect(page.get_by_label("Nombre del producto")).to_be_focused()
+    page.get_by_label("Descripción", exact=False).first.fill(
+        "Juego de 6 portavasos hechos con fibra de plátano, de 10 cm de diámetro cada uno.")
+    page.get_by_role("button", name="Guardar y reenviar a revisión").click()
+    expect(page.get_by_role("status")).to_contain_text("se corrigió y volvió a revisión")
+    tarjeta = page.locator("li", has=page.get_by_text("Portavasos de fibra natural", exact=True))
+    expect(tarjeta.get_by_text("En revisión")).to_be_visible()
+    page.screenshot(path=CAP + "11-correccion.png", full_page=True)
+    paso("HU-05: el producto devuelto se corrige y vuelve a revisión", True)
+
+    # 13. HU-04: archivar saca el producto del catálogo; restaurar lo devuelve a revisión
+    page.get_by_role("button", name="Archivar Bufanda tejida a mano").click()
+    expect(page.get_by_role("status")).to_contain_text("se archivó")
+    publico = nav.new_page(viewport={"width": 1280, "height": 860}, locale="es-CR")
+    publico.goto(BASE + "/")
+    expect(publico.get_by_role("status")).to_have_text("3 productos")
+    oculto = publico.get_by_role("heading", name="Bufanda tejida a mano").count() == 0
+    publico.close()
+    page.get_by_role("button", name="Restaurar Bufanda tejida a mano").click()
+    expect(page.get_by_role("status")).to_contain_text("volvió a revisión")
+    page.screenshot(path=CAP + "12-archivar-restaurar.png", full_page=True)
+    paso("HU-04: archivar oculta el producto del catálogo y restaurar lo devuelve a revisión", oculto)
+    salir(page)
+
+    # 14. Límite de intentos: al sexto intento la cuenta queda en espera
+    page.goto(BASE + "/ingresar")
+    for _ in range(5):
+        page.get_by_label("Correo").fill("emprendedora1@asociacion.test")
+        page.get_by_label("Clave").fill("clave-equivocada")
+        page.get_by_role("button", name="Ingresar").click()
+        expect(page.get_by_role("alert")).to_have_text("Correo o clave incorrectos.")
+    page.get_by_label("Clave").fill(CLAVE)
+    page.get_by_role("button", name="Ingresar").click()
+    expect(page.get_by_role("alert")).to_contain_text("Demasiados intentos fallidos")
+    page.screenshot(path=CAP + "13-limite-intentos.png")
+    paso("Seguridad: después de 5 fallos el ingreso queda bloqueado 15 minutos", True)
+
+    # 15. Vista móvil del catálogo
     movil = nav.new_page(viewport={"width": 390, "height": 844}, locale="es-CR")
     movil.goto(BASE + "/")
-    expect(movil.get_by_role("status")).to_have_text("4 productos")
+    expect(movil.get_by_role("status")).to_have_text("3 productos")
     ancho = movil.evaluate("document.documentElement.scrollWidth")
     movil.screenshot(path=CAP + "10-catalogo-movil.png", full_page=True)
     paso("Catálogo en móvil sin desplazamiento horizontal", ancho <= 390, f"ancho: {ancho}px")

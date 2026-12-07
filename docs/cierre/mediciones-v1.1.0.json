@@ -1,0 +1,107 @@
+{
+  "fecha": "2026-12-06 14:37",
+  "lighthouse": {
+    "catalogo": {
+      "url_final": "http://localhost:4173/",
+      "rendimiento": 99,
+      "accesibilidad": 100,
+      "buenas_practicas": 100,
+      "seo": 100,
+      "peso_kb": 90.8,
+      "lcp_s": 1.83,
+      "fallas_accesibilidad": [],
+      "cls": 0.067
+    },
+    "ingresar": {
+      "url_final": "http://localhost:4173/ingresar",
+      "rendimiento": 99,
+      "accesibilidad": 100,
+      "buenas_practicas": 100,
+      "seo": 100,
+      "peso_kb": 89.3,
+      "lcp_s": 1.55,
+      "fallas_accesibilidad": [],
+      "cls": 0
+    },
+    "mis-productos": {
+      "url_final": "http://localhost:4173/mis-productos",
+      "rendimiento": 99,
+      "accesibilidad": 100,
+      "buenas_practicas": 100,
+      "seo": 63,
+      "peso_kb": 90.8,
+      "lcp_s": 1.82,
+      "fallas_accesibilidad": [],
+      "cls": 0.04
+    },
+    "pendientes": {
+      "url_final": "http://localhost:4173/admin/pendientes",
+      "rendimiento": 99,
+      "accesibilidad": 100,
+      "buenas_practicas": 100,
+      "seo": 63,
+      "peso_kb": 90.0,
+      "lcp_s": 1.7,
+      "fallas_accesibilidad": [],
+      "cls": 0.001
+    }
+  },
+  "axe": {
+    "catalogo": {
+      "url": "http://localhost:4173/",
+      "infracciones": 0,
+      "detalle": [],
+      "reglas_aprobadas": 24
+    },
+    "ingresar": {
+      "url": "http://localhost:4173/ingresar",
+      "infracciones": 0,
+      "detalle": [],
+      "reglas_aprobadas": 23
+    },
+    "mis-productos": {
+      "url": "http://localhost:4173/mis-productos",
+      "infracciones": 0,
+      "detalle": [],
+      "reglas_aprobadas": 27
+    },
+    "pendientes": {
+      "url": "http://localhost:4173/admin/pendientes",
+      "infracciones": 0,
+      "detalle": [],
+      "reglas_aprobadas": 22
+    }
+  },
+  "seguridad": {
+    "cabeceras_api": {
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Content-Security-Policy": "default-src 'none'; img-src 'self'; frame-ancestors 'none'"
+    },
+    "listado_uploads": 404,
+    "inyeccion_categoria": 400,
+    "emprendedora_en_pendientes": 403,
+    "sin_sesion_mis_productos": 401,
+    "fuerza_bruta_codigos": [
+      401,
+      401,
+      401,
+      401,
+      401,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429
+    ],
+    "fuerza_bruta_bloqueados": 10,
+    "clave_correcta_tras_intentos": 429
+  },
+  "herramientas": "Lighthouse 12.8.2 (perfil móvil), axe-core 4 (WCAG 2.2 A/AA), Chrome, PostgreSQL 16 local"
+}

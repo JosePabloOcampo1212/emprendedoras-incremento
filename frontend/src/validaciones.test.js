@@ -52,4 +52,9 @@ describe('validarProducto', () => {
   it('cuenta letras con tilde como un solo carácter', () => {
     expect(validarProducto({ ...valido, nombre: 'Ñañ' })).toEqual({})
   })
+
+  it('v1.1.0: con imagen guardada exige el texto alternativo aunque no se suba otra', () => {
+    expect(Object.keys(validarProducto({ ...valido, imagenPrevia: true, imagenAlt: '' }))).toEqual(['imagenAlt'])
+    expect(validarProducto({ ...valido, imagenPrevia: true, imagenAlt: 'Frasco de mermelada' })).toEqual({})
+  })
 })

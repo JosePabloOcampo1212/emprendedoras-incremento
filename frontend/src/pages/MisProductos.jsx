@@ -6,6 +6,8 @@ import { useSesion } from '../sesion/useSesion.js'
 import { LIMITES, validarProducto } from '../validaciones.js'
 
 // HU-01 Registrar producto (rol emprendedora).
+// Versión 1.1.0: HU-04 archivar y restaurar, HU-05 corregir un producto devuelto.
+// Para corregir se reutiliza el mismo formulario del registro.
 
 const VACIO = { nombre: '', descripcion: '', precio: '', categoriaId: '', imagenAlt: '' }
 const ORDEN_CAMPOS = ['nombre', 'descripcion', 'precio', 'categoriaId', 'imagen', 'imagenAlt']
@@ -13,7 +15,8 @@ const ORDEN_CAMPOS = ['nombre', 'descripcion', 'precio', 'categoriaId', 'imagen'
 export default function MisProductos() {
   const { usuario } = useSesion()
   const [categorias, setCategorias] = useState([])
-  const [productos, setProductos] = useState([])
+  const [productos, setProductos] = useState(null)
+  const [editando, setEditando] = useState(null) // producto devuelto que se está corrigiendo
   const [datos, setDatos] = useState(VACIO)
   const [imagen, setImagen] = useState(null)
   const [errores, setErrores] = useState({})
@@ -39,12 +42,58 @@ export default function MisProductos() {
     if (primero) formRef.current?.elements.namedItem(primero)?.focus()
   }
 
+  function limpiarFormulario() {
+    setDatos(VACIO)
+    setImagen(null)
+    setErrores({})
+    setEditando(null)
+    formRef.current?.reset()
+  }
+
+  // HU-05: carga el producto devuelto en el formulario para corregirlo.
+  function empezarCorreccion(p) {
+    setMensaje('')
+    setErrorGeneral('')
+    setErrores({})
+    setImagen(null)
+    formRef.current?.reset()
+    setDatos({
+      nombre: p.nombre,
+      descripcion: p.descripcion ?? '',
+      precio: String(p.precio),
+      categoriaId: String(p.categoriaId ?? ''),
+      imagenAlt: p.imagenAlt ?? '',
+    })
+    setEditando(p)
+    // El foco pasa al formulario para que quien usa teclado o lector de pantalla
+    // sepa dónde continuar.
+    requestAnimationFrame(() => formRef.current?.elements.namedItem('nombre')?.focus())
+  }
+
+  // HU-04: archivar (sale del catálogo sin borrarse) o restaurar (vuelve a revisión).
+  async function cambiarEstado(p, accion) {
+    setMensaje('')
+    setErrorGeneral('')
+    try {
+      if (accion === 'archivar') {
+        await api.archivar(p.id)
+        setMensaje(`«${p.nombre}» se archivó y ya no aparece en el catálogo.`)
+      } else {
+        await api.restaurar(p.id)
+        setMensaje(`«${p.nombre}» se restauró y volvió a revisión.`)
+      }
+      cargarProductos()
+    } catch (err) {
+      setErrorGeneral(err.message)
+    }
+  }
+
   async function enviar(e) {
     e.preventDefault()
     setMensaje('')
     setErrorGeneral('')
 
-    const errs = validarProducto({ ...datos, imagen })
+    const errs = validarProducto({ ...datos, imagen, imagenPrevia: Boolean(editando?.imagenUrl) })
     setErrores(errs)
     if (Object.keys(errs).length > 0) {
       enfocarPrimerError(errs)
@@ -57,11 +106,14 @@ export default function MisProductos() {
 
     setEnviando(true)
     try {
-      await api.crearProducto(fd)
-      setDatos(VACIO)
-      setImagen(null)
-      formRef.current?.reset()
-      setMensaje('Producto enviado a revisión. Aparecerá en el catálogo cuando la administración lo apruebe.')
+      if (editando) {
+        await api.corregirProducto(editando.id, fd)
+        setMensaje(`«${datos.nombre.trim()}» se corrigió y volvió a revisión.`)
+      } else {
+        await api.crearProducto(fd)
+        setMensaje('Producto enviado a revisión. Aparecerá en el catálogo cuando la administración lo apruebe.')
+      }
+      limpiarFormulario()
       cargarProductos()
     } catch (err) {
       if (err.errores) {
@@ -81,7 +133,12 @@ export default function MisProductos() {
 
       <div className="dos-columnas">
         <section className="tarjeta" aria-labelledby="titulo-registro">
-          <h2 id="titulo-registro">Registrar un producto</h2>
+          <h2 id="titulo-registro">{editando ? 'Corregir producto devuelto' : 'Registrar un producto'}</h2>
+          {editando?.motivoRechazo && (
+            <p className="motivo">
+              <strong>Motivo de la devolución:</strong> {editando.motivoRechazo}
+            </p>
+          )}
           <p className="texto-suave">Los campos con * son obligatorios.</p>
 
           {errorGeneral && (
@@ -140,15 +197,19 @@ export default function MisProductos() {
               ))}
             </Campo>
             <Campo
-              etiqueta="Imagen (opcional)"
+              etiqueta={editando?.imagenUrl ? 'Imagen nueva (opcional)' : 'Imagen (opcional)'}
               name="imagen"
               type="file"
               accept="image/jpeg,image/png"
-              ayuda="JPG o PNG, máximo 2 MB."
+              ayuda={
+                editando?.imagenUrl
+                  ? 'Si no elige otra, se mantiene la imagen actual. JPG o PNG, máximo 2 MB.'
+                  : 'JPG o PNG, máximo 2 MB.'
+              }
               onChange={elegirImagen}
               error={errores.imagen}
             />
-            {imagen && (
+            {(imagen || editando?.imagenUrl) && (
               <Campo
                 etiqueta="Descripción de la imagen"
                 name="imagenAlt"
@@ -160,9 +221,16 @@ export default function MisProductos() {
                 error={errores.imagenAlt}
               />
             )}
-            <button type="submit" className="boton" disabled={enviando}>
-              {enviando ? 'Enviando…' : 'Enviar a revisión'}
-            </button>
+            <div className="acciones">
+              <button type="submit" className="boton" disabled={enviando}>
+                {enviando ? 'Enviando…' : editando ? 'Guardar y reenviar a revisión' : 'Enviar a revisión'}
+              </button>
+              {editando && (
+                <button type="button" className="boton secundario" onClick={limpiarFormulario}>
+                  Cancelar corrección
+                </button>
+              )}
+            </div>
           </form>
 
           <p role="status" className="exito" aria-live="polite">
@@ -172,7 +240,9 @@ export default function MisProductos() {
 
         <section aria-labelledby="titulo-lista">
           <h2 id="titulo-lista">Registrados</h2>
-          {productos.length === 0 ? (
+          {productos === null ? (
+            <p className="texto-suave">Cargando productos…</p>
+          ) : productos.length === 0 ? (
             <p className="texto-suave">Todavía no hay productos registrados.</p>
           ) : (
             <ul className="lista-productos">
@@ -189,6 +259,36 @@ export default function MisProductos() {
                     <p className="motivo">
                       <strong>Motivo de la devolución:</strong> {p.motivoRechazo}
                     </p>
+                  )}
+                  {p.estado === 'borrador' && (
+                    <button
+                      type="button"
+                      className="boton secundario pequeno"
+                      aria-label={`Corregir ${p.nombre}`}
+                      onClick={() => empezarCorreccion(p)}
+                    >
+                      Corregir
+                    </button>
+                  )}
+                  {p.estado === 'publicado' && (
+                    <button
+                      type="button"
+                      className="boton secundario pequeno"
+                      aria-label={`Archivar ${p.nombre}`}
+                      onClick={() => cambiarEstado(p, 'archivar')}
+                    >
+                      Archivar
+                    </button>
+                  )}
+                  {p.estado === 'archivado' && (
+                    <button
+                      type="button"
+                      className="boton secundario pequeno"
+                      aria-label={`Restaurar ${p.nombre}`}
+                      onClick={() => cambiarEstado(p, 'restaurar')}
+                    >
+                      Restaurar
+                    </button>
                   )}
                 </li>
               ))}

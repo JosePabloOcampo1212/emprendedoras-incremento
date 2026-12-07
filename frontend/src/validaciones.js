@@ -27,7 +27,9 @@ const TIPOS_IMAGEN = ['image/jpeg', 'image/png']
 // Cuenta caracteres reales (una letra con tilde cuenta como 1).
 const largo = (texto) => [...texto.trim()].length
 
-export function validarProducto({ nombre, descripcion, precio, categoriaId, imagen, imagenAlt }) {
+// imagenPrevia: el producto ya tiene una imagen guardada (al corregir uno devuelto).
+// En ese caso el texto alternativo sigue siendo obligatorio aunque no se suba otra.
+export function validarProducto({ nombre, descripcion, precio, categoriaId, imagen, imagenAlt, imagenPrevia = false }) {
   const e = {}
 
   const n = largo(nombre)
@@ -49,7 +51,9 @@ export function validarProducto({ nombre, descripcion, precio, categoriaId, imag
   if (imagen) {
     if (!TIPOS_IMAGEN.includes(imagen.type)) e.imagen = 'La imagen debe ser JPG o PNG.'
     else if (imagen.size > LIMITES.imagenMaxBytes) e.imagen = 'La imagen no puede pesar más de 2 MB.'
+  }
 
+  if (imagen || imagenPrevia) {
     const a = largo(imagenAlt)
     if (a === 0) e.imagenAlt = 'Describa la imagen para personas que usan lector de pantalla.'
     else if (a > LIMITES.altMax) e.imagenAlt = 'La descripción de la imagen no puede pasar de 150 caracteres.'

@@ -32,4 +32,4 @@ python3 pruebas/e2e/flujo.py                                   # terminal 3
 Para usar Chromium de Playwright en lugar de Chrome:
 `playwright install chromium` y luego `E2E_NAVEGADOR=chromium python3 pruebas/e2e/flujo.py`.
 
-El resultado esperado es `12/12 pasos correctos`.
+El resultado esperado es `15/15 pasos correctos` (versión 1.1.0; en la 1.0.0 eran 12).
