@@ -1,6 +1,6 @@
 package httpapi
 
-// HU-03 Catálogo público (sin sesión).
+// HU-03 Catálogo público (sin sesión). Paginado desde la versión 1.1.0.
 
 import (
 	"crypto/sha256"
@@ -36,14 +36,24 @@ func (s *Servidor) catalogo(w http.ResponseWriter, r *http.Request) {
 		categoriaID = id
 	}
 
-	lista, err := producto.ListarPublicados(r.Context(), s.db, categoriaID)
+	numero := 1
+	if v := r.URL.Query().Get("pagina"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n <= 0 {
+			responderError(w, http.StatusBadRequest, "Página inválida.")
+			return
+		}
+		numero = n
+	}
+
+	pag, err := producto.ListarPublicados(r.Context(), s.db, categoriaID, numero)
 	if err != nil {
 		errorInterno(w, err)
 		return
 	}
 
-	salida := make([]publico, 0, len(lista))
-	for _, p := range lista {
+	salida := make([]publico, 0, len(pag.Productos))
+	for _, p := range pag.Productos {
 		salida = append(salida, publico{
 			ID: p.ID, Nombre: p.Nombre, Descripcion: p.Descripcion, Precio: p.Precio,
 			CategoriaID: p.CategoriaID, Categoria: p.Categoria,
@@ -59,10 +69,16 @@ func (s *Servidor) catalogo(w http.ResponseWriter, r *http.Request) {
 		errorInterno(w, err)
 		return
 	}
-	suma := sha256.Sum256(cuerpo)
+	// La paginación va en cabeceras para que el cuerpo siga siendo la misma lista
+	// que en la versión 1.0.0. El total entra en el ETag porque cambia la navegación.
+	total := strconv.Itoa(pag.Total)
+	suma := sha256.Sum256(append(cuerpo, total...))
 	etag := `"` + hex.EncodeToString(suma[:8]) + `"`
 
 	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("X-Total-Productos", total)
+	w.Header().Set("X-Pagina", strconv.Itoa(pag.Numero))
+	w.Header().Set("X-Total-Paginas", strconv.Itoa(pag.TotalPaginas))
 	w.Header().Set("ETag", etag)
 	if r.Header.Get("If-None-Match") == etag {
 		w.WriteHeader(http.StatusNotModified)
